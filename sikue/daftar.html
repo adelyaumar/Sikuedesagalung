@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SiKue — Daftar Akun</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      /* PALET WARNA DISESUAIKAN DENGAN HALAMAN MASUK & LAPORAN TERBARU */
+      --brown-dark: #C8A27A;    
+      --brown-mid: #B38E67;     
+      --brown-faint: #FFF8F0;   
+      --brown-pale: #E9D7C3;    
+      --cream: #F3E9DC;         
+      --amber: #A67B5B;         
+      --amber-light: #F7EDDE;   
+      --amber-dark: #704F37;    
+      --text-dark: #4B3A2F;     
+      --text-mid: #5C483A;      
+      --text-muted: #806858;    
+      --text-pale: #A18978;     
+      --border: #DBC8B1;        
+      --white: #FFFFFF;
+    }
+    html, body { min-height:100%; font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--text-dark); }
+
+    /* Header HP */
+    .mobile-header { display:none; background:var(--brown-dark); padding:1.25rem; position:relative; overflow:hidden; }
+    .mobile-header::after { content:''; position:absolute; right:-40px; top:-40px; width:140px; height:140px; border-radius:50%; background:rgba(166,123,91,.1); pointer-events:none; }
+    .mh-brand { display:flex; align-items:center; gap:12px; position:relative; z-index:1; }
+    .mh-icon  { width:42px; height:42px; background:var(--amber); border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+    .mh-name  { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; color:var(--text-dark); line-height:1.2; }
+    .mh-tag   { font-size:10px; color:var(--text-muted); letter-spacing:1.5px; text-transform:uppercase; }
+
+    .page { display:flex; min-height:100vh; }
+
+    /* SIDEBAR KIRI MENGGUNAKAN WARNA COKLAT MUDA KHAS LAPORAN */
+    .left { width:40%; background:var(--brown-dark); display:flex; flex-direction:column; justify-content:space-between; padding:2.5rem; position:relative; overflow:hidden; flex-shrink:0; }
+    .left::before { content:''; position:absolute; top:-90px; right:-90px; width:260px; height:260px; border-radius:50%; background:rgba(255,248,240,.12); }
+    .left::after  { content:''; position:absolute; bottom:-70px; left:-70px; width:220px; height:220px; border-radius:50%; background:rgba(255,248,240,.08); }
+    .brand { z-index:1; }
+    .brand-icon { width:52px; height:52px; background:var(--amber); border-radius:13px; display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:1rem; }
+    .brand-name { font-family:'Playfair Display',serif; font-size:21px; font-weight:700; color:var(--text-dark); line-height:1.25; margin-bottom:3px; }
+    .brand-tagline { font-size:10px; color:var(--text-mid); letter-spacing:2px; text-transform:uppercase; font-weight: 600; }
+    .steps-section { flex:1; display:flex; flex-direction:column; justify-content:center; padding:2rem 0; z-index:1; }
+    .steps-label { font-size:10px; color:var(--text-mid); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:16px; font-weight: 600; }
+    .steps-list { display:flex; flex-direction:column; gap:14px; }
+    .step-item { display:flex; align-items:flex-start; gap:12px; }
+    .step-num { width:24px; height:24px; border-radius:50%; background:var(--white); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:var(--amber-dark); flex-shrink:0; margin-top:1px; }
+    .step-text { font-size:12px; color:var(--text-mid); line-height:1.5; font-weight:400; }
+    .step-text strong { color:var(--text-dark); font-weight:700; display:block; margin-bottom:1px; }
+    .left-footer { font-size:11px; color:var(--text-muted); line-height:1.7; z-index:1; }
+
+    /* KONTEN KANAN MENGGUNAKAN WARNA KREM TERANG */
+    .right { flex:1; display:flex; align-items:center; justify-content:center; padding:2.5rem 2rem; background:var(--brown-faint); }
+    .form-box { width:100%; max-width:400px; }
+
+    .form-title { font-family:'Playfair Display',serif; font-size:28px; font-weight:600; color:var(--text-dark); line-height:1.25; margin-bottom:4px; }
+    .form-sub { font-size:13px; color:var(--text-muted); font-weight:300; margin-bottom:1.5rem; }
+
+    .alert { display:none; border-radius:9px; padding:11px 14px; font-size:13px; margin-bottom:1rem; line-height:1.5; }
+    .alert-err { background:#FCEBEB; border:1px solid #F5C6C6; color:#8F1D1D; }
+    .alert-ok  { background:#E2F3EE; border:1px solid #B4E1D4; color:#11664E; }
+
+    .field-group { margin-bottom:1.1rem; }
+    .field-label { display:block; font-size:11px; font-weight:600; color:var(--text-mid); letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+    .field-wrap { position:relative; }
+    .field-icon { position:absolute; left:13px; top:50%; transform:translateY(-50%); font-size:14px; pointer-events:none; }
+    .field-input { width:100%; height:50px; background:var(--white); border:1.5px solid var(--border); border-radius:11px; padding:0 50px 0 42px; font-size:15px; font-family:'DM Sans',sans-serif; color:var(--text-dark); outline:none; transition:border-color .2s,box-shadow .2s; }
+    .field-input:focus { border-color:var(--amber); box-shadow:0 0 0 3px var(--amber-light); }
+    .field-input::placeholder { color:var(--text-pale); }
+    .toggle-pw { position:absolute; right:0; top:0; bottom:0; width:52px; cursor:pointer; font-size:12px; font-weight:500; color:var(--text-muted); background:none; border:none; font-family:'DM Sans',sans-serif; display:flex; align-items:center; justify-content:center; }
+
+    .method-toggle { display:flex; gap:8px; margin-bottom:1.1rem; }
+    .method-btn { flex:1; height:46px; border:1.5px solid var(--border); border-radius:9px; background:var(--white); font-size:13px; font-weight:500; color:var(--text-muted); cursor:pointer; transition:all .18s; font-family:'DM Sans',sans-serif; }
+    .method-btn.active { border-color:var(--amber-dark); background:var(--amber); color:var(--white); }
+
+    .pw-strength { margin-top:6px; }
+    .strength-bar { height:4px; border-radius:2px; background:var(--border); overflow:hidden; margin-bottom:4px; }
+    .strength-fill { height:100%; width:0%; border-radius:2px; transition:width .3s,background .3s; }
+    .strength-label { font-size:11px; color:var(--text-pale); }
+
+    .terms-row { display:flex; align-items:flex-start; gap:10px; margin-bottom:1.4rem; }
+    .terms-row input { accent-color:var(--amber); width:18px; height:18px; cursor:pointer; margin-top:2px; flex-shrink:0; }
+    .terms-row label { font-size:13px; color:var(--text-mid); line-height:1.6; }
+    .terms-row a { color:var(--amber-dark); text-decoration:none; font-weight:600; }
+
+    .submit-btn { width:100%; height:52px; background:var(--amber); color:var(--white); border:none; border-radius:12px; font-size:15px; font-family:'DM Sans',sans-serif; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:background .2s,transform .1s; margin-bottom:1.25rem; }
+    .submit-btn:hover:not(:disabled) { background:var(--amber-dark); }
+    .submit-btn:active:not(:disabled) { transform:scale(0.98); }
+    .submit-btn:disabled { background:var(--brown-pale); color:var(--text-pale); cursor:not-allowed; }
+    .btn-arrow { font-size:16px; transition:transform .2s; }
+    .submit-btn:hover:not(:disabled) .btn-arrow { transform:translateX(3px); }
+
+    .dots { display:none; gap:4px; align-items:center; }
+    .dot { width:6px; height:6px; background:var(--white); border-radius:50%; animation:bounce 1s infinite; }
+    .dot:nth-child(2){animation-delay:.15s;} .dot:nth-child(3){animation-delay:.3s;}
+    @keyframes bounce{0%,100%{transform:translateY(0);opacity:.5;}50%{transform:translateY(-4px);opacity:1;}}
+
+    .switch-note { text-align:center; font-size:14px; color:var(--text-pale); padding-bottom:.5rem; }
+    .switch-note a { color:var(--amber-dark); font-weight:600; text-decoration:none; }
+
+    /* Overlay sukses */
+    .overlay { display:none; position:fixed; inset:0; background:rgba(75,58,47,.65); z-index:200; align-items:center; justify-content:center; padding:1.5rem; }
+    .overlay.show { display:flex; }
+    .success-card { background:var(--white); border-radius:18px; padding:2rem 1.5rem; max-width:340px; width:100%; text-align:center; border: 1px solid var(--border); }
+    .success-icon  { font-size:48px; margin-bottom:1rem; }
+    .success-title { font-family:'Playfair Display',serif; font-size:22px; font-weight:600; color:var(--text-dark); margin-bottom:8px; }
+    .success-msg   { font-size:13px; color:var(--text-muted); line-height:1.6; margin-bottom:1.5rem; }
+    .success-btn   { display:inline-block; background:var(--amber); color:var(--white); border:none; border-radius:11px; padding:13px 28px; font-size:14px; font-family:'DM Sans',sans-serif; font-weight:600; cursor:pointer; text-decoration:none; transition:background .2s; width:100%; text-align:center; }
+    .success-btn:hover { background:var(--amber-dark); }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .left { display:none; }
+      .mobile-header { display:block; }
+      .page { flex-direction:column; min-height:auto; }
+      .right { padding:1.5rem 1.25rem; align-items:stretch; }
+      .form-box { max-width:100%; }
+      .form-title { font-size:24px; }
+    }
+    @media (max-width: 400px) {
+      .right { padding:1.25rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="overlay" id="successOverlay">
+  <div class="success-card">
+    <div class="success-icon">🎉</div>
+    <div class="success-title">Akun Berhasil Dibuat!</div>
+    <div class="success-msg" id="successMsg">Silakan masuk ke akun Anda.</div>
+    <a class="success-btn" href="login.html">Masuk Sekarang</a>
+  </div>
+</div>
+
+<div class="mobile-header">
+  <div class="mh-brand">
+    <div class="mh-icon">🍪</div>
+    <div>
+      <div class="mh-name">SiKue</div>
+      <div class="mh-tag">Manajemen UMKM Kue Kering</div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <aside class="left">
+    <div class="brand">
+      <div class="brand-icon">🍪</div>
+      <div class="brand-name">SiKue<br>Manajemen UMKM</div>
+      <div class="brand-tagline">Kue Kering Indonesia</div>
+    </div>
+    <div class="steps-section">
+      <div class="steps-label">Cara daftar</div>
+      <div class="steps-list">
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><strong>Isi nama merek</strong>Gunakan nama usaha kue kering Anda</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><strong>Pilih email atau telepon</strong>Digunakan untuk login &amp; verifikasi</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text"><strong>Buat kata sandi</strong>Minimal 8 karakter untuk keamanan</div></div>
+      </div>
+    </div>
+    <div class="left-footer">Gratis selamanya untuk UMKM kue kering.<br>Tidak perlu kartu kredit.</div>
+  </aside>
+
+  <main class="right">
+    <div class="form-box">
+      <h1 class="form-title">Daftar<br>Akun Baru</h1>
+      <p class="form-sub">Gratis untuk semua pelaku UMKM kue kering</p>
+      <div class="alert alert-err" id="alertBox" role="alert"></div>
+
+      <div class="field-group">
+        <label class="field-label" for="regMerek">Nama merek / usaha</label>
+        <div class="field-wrap">
+          <span class="field-icon">🏪</span>
+          <input class="field-input" type="text" id="regMerek" placeholder="contoh: Kue Raya, Dapur Sari" autocomplete="organization"/>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Daftar menggunakan</div>
+        <div class="method-toggle">
+          <button class="method-btn active" id="btnEmail" type="button" onclick="setMethod('email')">📧 Email</button>
+          <button class="method-btn"        id="btnTelp"  type="button" onclick="setMethod('telepon')">📱 No. Telepon</button>
+        </div>
+        <div id="inputEmail">
+          <div class="field-wrap">
+            <span class="field-icon">📧</span>
+            <input class="field-input" type="email" id="regEmail" placeholder="contoh@email.com" autocomplete="email"/>
+          </div>
+        </div>
+        <div id="inputTelp" style="display:none;">
+          <div class="field-wrap">
+            <span class="field-icon">📱</span>
+            <input class="field-input" type="tel" id="regTelp" placeholder="08xx-xxxx-xxxx" autocomplete="tel"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="regPw">Buat kata sandi</label>
+        <div class="field-wrap">
+          <span class="field-icon">🔒</span>
+          <input class="field-input" type="password" id="regPw" placeholder="Minimal 8 karakter" autocomplete="new-password" oninput="cekKekuatan(this.value)"/>
+          <button class="toggle-pw" type="button" onclick="togglePw('regPw',this)">Lihat</button>
+        </div>
+        <div class="pw-strength">
+          <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+          <div class="strength-label" id="strengthLabel"></div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="regPw2">Konfirmasi kata sandi</label>
+        <div class="field-wrap">
+          <span class="field-icon">🔒</span>
+          <input class="field-input" type="password" id="regPw2" placeholder="Ulangi kata sandi" autocomplete="new-password"/>
+          <button class="toggle-pw" type="button" onclick="togglePw('regPw2',this)">Lihat</button>
+        </div>
+      </div>
+
+      <div class="terms-row">
+        <input type="checkbox" id="terms"/>
+        <label for="terms">Saya menyetujui <a href="#">syarat &amp; ketentuan</a> serta <a href="#">kebijakan privasi</a> SiKue</label>
+      </div>
+
+      <button class="submit-btn" id="regBtn" type="button" onclick="handleDaftar()">
+        <span id="btnText">Buat Akun</span>
+        <span class="btn-arrow" id="btnArrow">→</span>
+        <span class="dots" id="btnDots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
+      </button>
+
+      <p class="switch-note">Sudah punya akun? <a href="login.html">Masuk di sini</a></p>
+    </div>
+  </main>
+</div>
+
+<script>
+  let contactMethod = 'email';
+
+  function setMethod(m){
+    contactMethod=m;
+    document.getElementById('btnEmail').classList.toggle('active',m==='email');
+    document.getElementById('btnTelp').classList.toggle('active',m==='telepon');
+    document.getElementById('inputEmail').style.display=m==='email'?'block':'none';
+    document.getElementById('inputTelp').style.display=m==='telepon'?'block':'none';
+  }
+
+  function togglePw(id,btn){
+    const el=document.getElementById(id);
+    el.type=el.type==='password'?'text':'password';
+    btn.textContent=el.type==='password'?'Lihat':'Sembunyikan';
+  }
+
+  function cekKekuatan(pw){
+    const fill=document.getElementById('strengthFill'),label=document.getElementById('strengthLabel');
+    let skor=0;
+    if(pw.length>=8)skor++;if(/[A-Z]/.test(pw))skor++;if(/[0-9]/.test(pw))skor++;if(/[^A-Za-z0-9]/.test(pw))skor++;
+    const map=[{w:'0%',bg:'transparent',txt:''},{w:'30%',bg:'#E24B4A',txt:'Lemah'},{w:'55%',bg:'#EF9F27',txt:'Cukup'},{w:'80%',bg:'#639922',txt:'Kuat'},{w:'100%',bg:'#1D9E75',txt:'Sangat kuat'}];
+    const s=pw.length===0?map[0]:map[skor];
+    fill.style.width=s.w;fill.style.background=s.bg;label.textContent=s.txt;label.style.color=s.bg;
+  }
+
+  function tampilErr(pesan){
+    const el=document.getElementById('alertBox');
+    el.textContent='⚠ '+pesan;el.className='alert alert-err';el.style.display='block';
+  }
+
+  function setLoading(on){
+    document.getElementById('regBtn').disabled=on;
+    document.getElementById('btnText').style.display=on?'none':'inline';
+    document.getElementById('btnArrow').style.display=on?'none':'inline';
+    document.getElementById('btnDots').style.display=on?'flex':'none';
+  }
+
+  async function handleDaftar(){
+    document.getElementById('alertBox').style.display='none';
+    const merek=document.getElementById('regMerek').value.trim();
+    const kontak=contactMethod==='email'?document.getElementById('regEmail').value.trim():document.getElementById('regTelp').value.trim();
+    const pw=document.getElementById('regPw').value,pw2=document.getElementById('regPw2').value,tos=document.getElementById('terms').checked;
+
+    if(!merek){tampilErr('Nama merek/usaha tidak boleh kosong.');return;}
+    if(!kontak){tampilErr(contactMethod==='email'?'Alamat email tidak boleh kosong.':'Nomor telepon tidak boleh kosong.');return;}
+    if(contactMethod==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(kontak)){tampilErr('Format email tidak valid.');return;}
+    if(contactMethod==='telepon'&&!/^[0-9]{9,15}$/.test(kontak.replace(/[-\s]/g,''))){tampilErr('Format nomor telepon tidak valid.');return;}
+    if(pw.length<8){tampilErr('Kata sandi minimal 8 karakter.');return;}
+    if(pw!==pw2){tampilErr('Konfirmasi kata sandi tidak cocok.');return;}
+    if(!tos){tampilErr('Anda harus menyetujui syarat & ketentuan.');return;}
+
+    setLoading(true);
+    try{
+      const res=await fetch('api/register.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nama_merek:merek,metode:contactMethod,kontak,password:pw})});
+      const data=await res.json();
+      if(data.success){
+        const metode=contactMethod==='email'?'email':'WhatsApp';
+        document.getElementById('successMsg').textContent='Akun untuk "'+merek+'" berhasil dibuat. Silakan cek '+metode+' '+kontak+' untuk verifikasi akun Anda.';
+        document.getElementById('successOverlay').classList.add('show');
+      }else{tampilErr(data.message||'Pendaftaran gagal. Coba lagi.');setLoading(false);}
+    }catch(e){tampilErr('Tidak dapat terhubung ke server. Periksa koneksi Anda.');setLoading(false);}
+  }
+
+  document.addEventListener('keydown',e=>{if(e.key==='Enter')handleDaftar();});
+</script>
+</body>
+</html>

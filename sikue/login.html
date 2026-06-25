@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SiKue — Masuk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      /* PALET WARNA DISALIN DAN DISERAGAMKAN DENGAN HALAMAN LAPORAN */
+      --brown-dark: #C8A27A;    
+      --brown-mid: #B38E67;     
+      --brown-faint: #FFF8F0;   
+      --brown-pale: #E9D7C3;    
+      --cream: #F3E9DC;         
+      --amber: #A67B5B;         
+      --amber-light: #F7EDDE;   
+      --amber-dark: #704F37;    
+      --text-dark: #4B3A2F;     
+      --text-mid: #5C483A;      
+      --text-muted: #806858;    
+      --text-pale: #A18978;     
+      --border: #DBC8B1;        
+      --white: #FFFFFF;
+    }
+    html, body { min-height:100%; font-family:'DM Sans',sans-serif; background:var(--cream); }
+
+    /* Header HP — tersembunyi di desktop */
+    .mobile-header { display:none; background:var(--brown-dark); padding:1.25rem 1.25rem 1.25rem; position:relative; overflow:hidden; }
+    .mobile-header::after { content:''; position:absolute; right:-40px; top:-40px; width:140px; height:140px; border-radius:50%; background:rgba(112,79,55,.15); pointer-events:none; }
+    .mh-brand { display:flex; align-items:center; gap:12px; position:relative; z-index:1; }
+    .mh-icon  { width:42px; height:42px; background:var(--amber-dark); border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+    .mh-name  { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; color:var(--brown-faint); line-height:1.2; }
+    .mh-tag   { font-size:10px; color:var(--amber-dark); letter-spacing:1.5px; text-transform:uppercase; font-weight:600; }
+
+    /* Layout desktop */
+    .page { display:flex; min-height:100vh; }
+
+    .left { width:40%; background:var(--brown-dark); display:flex; flex-direction:column; justify-content:space-between; padding:2.5rem; position:relative; overflow:hidden; flex-shrink:0; }
+    .left::before { content:''; position:absolute; top:-90px; right:-90px; width:260px; height:260px; border-radius:50%; background:rgba(112,79,55,.12); }
+    .left::after  { content:''; position:absolute; bottom:-70px; left:-70px; width:220px; height:220px; border-radius:50%; background:rgba(112,79,55,.08); }
+    .brand { z-index:1; }
+    .brand-icon { width:52px; height:52px; background:var(--amber-dark); border-radius:13px; display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:1rem; }
+    .brand-name { font-family:'Playfair Display',serif; font-size:21px; font-weight:700; color:var(--brown-faint); line-height:1.25; margin-bottom:3px; }
+    .brand-tagline { font-size:10px; color:var(--amber-dark); letter-spacing:2px; text-transform:uppercase; font-weight:600; }
+    .feat-mid { flex:1; display:flex; flex-direction:column; justify-content:center; padding:2rem 0; z-index:1; }
+    .feat-label { font-size:10px; color:var(--amber-dark); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:12px; font-weight:600; }
+    .feat-list { display:flex; flex-direction:column; gap:10px; }
+    .feat-item { display:flex; align-items:flex-start; gap:10px; }
+    .feat-icon { width:28px; height:28px; border-radius:8px; background:rgba(112,79,55,.15); display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; margin-top:1px; }
+    .feat-text { font-size:12px; color:var(--brown-faint); line-height:1.5; font-weight:400; }
+    .feat-text strong { color:var(--white); font-weight:600; display:block; margin-bottom:1px; }
+    .left-footer { font-size:11px; color:var(--amber-dark); line-height:1.7; z-index:1; font-weight:500; }
+
+    .right { flex:1; display:flex; align-items:center; justify-content:center; padding:2.5rem 2rem; overflow:hidden; }
+    .form-box { width:100%; max-width:400px; display:flex; flex-direction:column; max-height:calc(100vh - 5rem); }
+
+    .form-title { font-family:'Playfair Display',serif; font-size:28px; font-weight:700; color:var(--text-dark); line-height:1.25; margin-bottom:4px; }
+    .form-sub { font-size:13px; color:var(--text-muted); font-weight:400; margin-bottom:1.5rem; }
+
+    /* Warna Alert Disesuaikan Menggunakan Standar Keamanan Kontras Laporan */
+    .alert { display:none; border-radius:9px; padding:11px 14px; font-size:13px; margin-bottom:1rem; line-height:1.5; font-weight: 500; }
+    .alert-err  { background:#FCEBEB; border:1px solid rgba(143,29,29,0.2); color:#8F1D1D; }
+    .alert-ok   { background:#E2F3EE; border:1px solid rgba(17,102,78,0.2); color:#11664E; }
+    .alert-info { background:#E6F1FB; border:1px solid #85B7EB; color:#0C447C; }
+
+    .field-group { margin-bottom:1.1rem; }
+    .field-group-merek { display:flex; flex-direction:column; flex:1; min-height:0; margin-bottom:.75rem; }
+    .field-group-static { flex-shrink:0; margin-bottom:1.1rem; }
+    .field-label { display:block; font-size:11px; font-weight:700; color:var(--text-mid); letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+    .field-wrap { position:relative; }
+    .field-icon { position:absolute; left:13px; top:50%; transform:translateY(-50%); font-size:14px; pointer-events:none; }
+    .field-input { width:100%; height:50px; background:var(--white); border:1.5px solid var(--border); border-radius:11px; padding:0 50px 0 42px; font-size:15px; font-family:'DM Sans',sans-serif; color:var(--text-dark); outline:none; transition:border-color .2s,box-shadow .2s; font-weight:500; }
+    .field-input:focus { border-color:var(--amber-dark); box-shadow:0 0 0 3px rgba(112,79,55,.15); }
+    .field-input::placeholder { color:var(--text-pale); }
+    .toggle-pw { position:absolute; right:0; top:0; bottom:0; width:52px; cursor:pointer; font-size:12px; font-weight:600; color:var(--amber-dark); background:none; border:none; font-family:'DM Sans',sans-serif; display:flex; align-items:center; justify-content:center; }
+
+    .merek-scroll-area { flex:1; overflow-y:auto; min-height:0; padding-right:2px; margin-right:-2px; }
+    .merek-scroll-area::-webkit-scrollbar { width:4px; }
+    .merek-scroll-area::-webkit-scrollbar-track { background:transparent; }
+    .merek-scroll-area::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+    .merek-picker { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:4px; }
+    .merek-btn { display:flex; align-items:center; gap:9px; padding:10px 12px; border-radius:10px; border:1.5px solid var(--border); background:var(--white); cursor:pointer; transition:border-color .18s,background .18s,box-shadow .18s; text-align:left; width:100%; min-height:50px; }
+    .merek-btn:hover  { border-color:var(--amber-dark); background:var(--brown-faint); }
+    .merek-btn.active { border-color:var(--amber-dark); background:var(--amber-light); box-shadow:0 0 0 3px rgba(112,79,55,.15); }
+    .mb-avatar { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0; }
+    .mb-info { min-width:0; }
+    .mb-name { font-size:13px; font-weight:600; color:var(--text-dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .mb-kota { font-size:10px; color:var(--text-muted); font-weight:500; }
+
+    .skeleton { border-radius:10px; border:1.5px solid var(--border); background:var(--white); height:50px; position:relative; overflow:hidden; }
+    .skeleton::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(112,79,55,.08),transparent); animation:shimmer 1.2s infinite; }
+    @keyframes shimmer{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+
+    .merek-empty { grid-column:1/-1; text-align:center; padding:16px; font-size:13px; color:var(--text-muted); border:1.5px dashed var(--border); border-radius:10px; background:var(--white); line-height:1.8; }
+
+    .merek-search-wrap { position:relative; margin-bottom:8px; display:none; }
+    .merek-search { width:100%; height:42px; background:var(--white); border:1.5px solid var(--border); border-radius:9px; padding:0 12px 0 38px; font-size:14px; font-family:'DM Sans',sans-serif; color:var(--text-dark); outline:none; transition:border-color .2s; font-weight:500; }
+    .merek-search:focus { border-color:var(--amber-dark); }
+    .merek-search::placeholder { color:var(--text-pale); }
+    .search-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:13px; pointer-events:none; }
+
+    .refresh-hint { font-size:11px; color:var(--text-muted); text-align:right; margin-bottom:1rem; cursor:pointer; user-select:none; font-weight:600; }
+    .refresh-hint:hover { color:var(--amber-dark); }
+
+    .forgot-row { text-align:right; margin-top:6px; }
+    .forgot-row a { font-size:13px; color:var(--amber-dark); text-decoration:none; font-weight:600; }
+    .forgot-row a:hover { text-decoration:underline; }
+
+    .remember-row { display:flex; align-items:center; gap:10px; margin-bottom:1.4rem; flex-shrink:0; }
+    .remember-row input { accent-color:var(--amber-dark); width:18px; height:18px; cursor:pointer; flex-shrink:0; }
+    .remember-row label { font-size:14px; color:var(--text-mid); cursor:pointer; font-weight:500; }
+
+    .submit-btn { width:100%; height:52px; background:var(--amber); color:var(--white); border:none; border-radius:12px; font-size:15px; font-family:'DM Sans',sans-serif; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:background .2s,transform .1s; margin-bottom:1.25rem; box-shadow:0 2px 4px rgba(166,123,91,0.15); flex-shrink:0; }
+    .submit-btn:hover:not(:disabled) { background:var(--amber-dark); }
+    .submit-btn:active:not(:disabled) { transform:scale(0.98); }
+    .submit-btn:disabled { background:var(--brown-pale); color:var(--text-pale); opacity:.8; cursor:not-allowed; box-shadow:none; }
+    .btn-arrow { font-size:16px; transition:transform .2s; font-weight:700; }
+    .submit-btn:hover:not(:disabled) .btn-arrow { transform:translateX(3px); }
+
+    .dots { display:none; gap:4px; align-items:center; }
+    .dot { width:6px; height:6px; background:var(--white); border-radius:50%; animation:bounce 1s infinite; }
+    .dot:nth-child(2){animation-delay:.15s;} .dot:nth-child(3){animation-delay:.3s;}
+    @keyframes bounce{0%,100%{transform:translateY(0);opacity:.5;}50%{transform:translateY(-4px);opacity:1;}}
+
+    .switch-note { text-align:center; font-size:14px; color:var(--text-muted); padding-bottom:.5rem; font-weight:500; }
+    .switch-note a { color:var(--amber-dark); font-weight:600; text-decoration:none; }
+    .switch-note a:hover { text-decoration:underline; }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .left { display:none; }
+      .mobile-header { display:block; }
+      .page { flex-direction:column; min-height:auto; }
+      .right { padding:1.5rem 1.25rem; align-items:stretch; overflow:visible; }
+      .form-box { max-width:100%; max-height:none; }
+      .merek-scroll-area { max-height:280px; }
+      .form-title { font-size:24px; }
+    }
+    @media (max-width: 400px) {
+      .merek-picker { grid-template-columns:1fr; }
+      .right { padding:1.25rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="mobile-header">
+  <div class="mh-brand">
+    <div class="mh-icon">🍪</div>
+    <div>
+      <div class="mh-name">SiKue</div>
+      <div class="mh-tag">Manajemen UMKM Kue Kering</div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <aside class="left">
+    <div class="brand">
+      <div class="brand-icon">🍪</div>
+      <div class="brand-name">SiKue<br>Manajemen UMKM</div>
+      <div class="brand-tagline">Kue Kering Indonesia</div>
+    </div>
+    <div class="feat-mid">
+      <div class="feat-label">Fitur unggulan</div>
+      <div class="feat-list">
+        <div class="feat-item"><div class="feat-icon">🛒</div><div class="feat-text"><strong>Catat transaksi</strong>Input penjualan cepat, nota otomatis</div></div>
+        <div class="feat-item"><div class="feat-icon">📦</div><div class="feat-text"><strong>Kelola stok</strong>Pantau kue kering, peringatan menipis</div></div>
+        <div class="feat-item"><div class="feat-icon">📊</div><div class="feat-text"><strong>Laporan lengkap</strong>Grafik &amp; ekspor PDF / Excel</div></div>
+      </div>
+    </div>
+    <div class="left-footer">Daftar gratis. Tidak perlu bantuan admin.<br>Mulai kelola usaha Anda hari ini.</div>
+  </aside>
+
+  <main class="right">
+    <div class="form-box">
+      <h1 class="form-title">Halo,<br>Selamat Datang!</h1>
+      <p class="form-sub">Pilih merek Anda, lalu masukkan kata sandi</p>
+      <div class="alert" id="alertBox" role="alert"></div>
+      <div class="field-group-merek">
+        <div class="field-label">Pilih merek Anda</div>
+        <div class="merek-search-wrap" id="searchWrap">
+          <span class="search-icon">🔍</span>
+          <input class="merek-search" type="text" id="merekSearch" placeholder="Cari nama merek..." oninput="filterMerek(this.value)"/>
+        </div>
+        <div class="merek-scroll-area">
+          <div class="merek-picker" id="merekPicker">
+            <div class="skeleton"></div><div class="skeleton"></div>
+            <div class="skeleton"></div><div class="skeleton"></div>
+          </div>
+        </div>
+        <div class="refresh-hint" onclick="muatMerek()">↻ Muat ulang daftar</div>
+      </div>
+      <div class="field-group-static">
+        <label class="field-label" for="loginPw">Kata sandi</label>
+        <div class="field-wrap">
+          <span class="field-icon">🔒</span>
+          <input class="field-input" type="password" id="loginPw" placeholder="Masukkan kata sandi" autocomplete="current-password"/>
+          <button class="toggle-pw" type="button" onclick="togglePw('loginPw',this)">Lihat</button>
+        </div>
+        <div class="forgot-row"><a href="#">Lupa kata sandi?</a></div>
+      </div>
+      <div class="remember-row">
+        <input type="checkbox" id="remember"/>
+        <label for="remember">Ingat saya di perangkat ini</label>
+      </div>
+      <button class="submit-btn" id="loginBtn" type="button" onclick="handleLogin()">
+        <span id="btnText">Masuk</span>
+        <span class="btn-arrow" id="btnArrow">→</span>
+        <span class="dots" id="btnDots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
+      </button>
+      <p class="switch-note">Belum punya akun? <a href="daftar.html">Daftar sekarang</a></p>
+    </div>
+  </main>
+</div>
+
+<script>
+  let selectedMerek = null, semuaMerek = [];
+
+  (function(){
+    const p=new URLSearchParams(location.search),s=p.get('status'),m=p.get('merek');
+    const map={verified:['alert-ok','✓ Akun "'+( m||'')+'" berhasil diverifikasi. Silakan masuk.'],timeout:['alert-info','ℹ Sesi Anda habis. Silakan masuk kembali.'],token_invalid:['alert-err','⚠ Link verifikasi tidak valid.'],token_expired:['alert-err','⚠ Link verifikasi sudah kedaluwarsa.'],error:['alert-err','⚠ Terjadi kesalahan. Silakan coba lagi.']};
+    if(s&&map[s]){tampilAlert(map[s][1],map[s][0]);history.replaceState(null,'',location.pathname);}
+  })();
+
+  async function muatMerek(){
+    const picker=document.getElementById('merekPicker');
+    selectedMerek=null;
+    picker.innerHTML='<div class="skeleton"></div>'.repeat(4);
+    try{
+      const res=await fetch('api/merek.php'),data=await res.json();
+      if(!data.success||!data.data.length){picker.innerHTML=`<div class="merek-empty">Belum ada merek terdaftar.<br><a href="daftar.html" style="color:var(--amber-dark);font-weight:600;">Daftar sekarang →</a></div>`;return;}
+      semuaMerek=data.data;
+      document.getElementById('searchWrap').style.display=semuaMerek.length>6?'block':'none';
+      renderMerek(semuaMerek);
+    }catch(e){picker.innerHTML=`<div class="merek-empty">Gagal memuat daftar merek.<br><span onclick="muatMerek()" style="color:var(--amber-dark);cursor:pointer;font-weight:600;">Coba lagi →</span></div>`;}
+  }
+
+  function renderMerek(list){
+    const picker=document.getElementById('merekPicker');
+    if(!list.length){picker.innerHTML='<div class="merek-empty">Tidak ada merek yang cocok.</div>';return;}
+    picker.innerHTML=list.map(m=>`<button class="merek-btn${selectedMerek===m.nama_merek?' active':''}" type="button" data-nama="${esc(m.nama_merek)}" onclick="pilihMerek(this,'${esc(m.nama_merek)}')"><div class="mb-avatar" style="background:${m.bg};color:${m.fg};">${esc(m.inisial)}</div><div class="mb-info"><div class="mb-name">${esc(m.nama_merek)}</div>${m.kota?`<div class="mb-kota">${esc(m.kota)}</div>`:''}</div></button>`).join('');
+  }
+
+  function filterMerek(kata){const q=kata.toLowerCase().trim();renderMerek(q?semuaMerek.filter(m=>m.nama_merek.toLowerCase().includes(q)||(m.kota&&m.kota.toLowerCase().includes(q))):semuaMerek);}
+  function pilihMerek(el,nama){document.querySelectorAll('.merek-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');selectedMerek=nama;tutupAlert();}
+  function togglePw(id,btn){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password';btn.textContent=el.type==='password'?'Lihat':'Sembunyikan';}
+  function tutupAlert(){document.getElementById('alertBox').style.display='none';}
+  function tampilAlert(msg,cls='alert-err'){const el=document.getElementById('alertBox');el.className='alert '+cls;el.textContent=msg;el.style.display='block';}
+  function setLoading(on){document.getElementById('loginBtn').disabled=on;document.getElementById('btnText').style.display=on?'none':'inline';document.getElementById('btnArrow').style.display=on?'none':'inline';document.getElementById('btnDots').style.display=on?'flex':'none';}
+
+  async function handleLogin(){
+    tutupAlert();
+    const pw=document.getElementById('loginPw').value.trim();
+    if(!selectedMerek){tampilAlert('⚠ Silakan pilih merek Anda terlebih dahulu.');return;}
+    if(!pw){tampilAlert('⚠ Kata sandi tidak boleh kosong.');return;}
+    setLoading(true);
+    try{
+      const res=await fetch('api/login.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({merek:selectedMerek,password:pw})});
+      const data=await res.json();
+      if(data.success){tampilAlert('✓ Berhasil masuk sebagai '+data.nama_merek+'. Mengarahkan...','alert-ok');setTimeout(()=>{location.href=data.redirect||'dashboard.php';},800);}
+      else{tampilAlert('⚠ '+(data.message||'Login gagal.'));setLoading(false);}
+    }catch(e){tampilAlert('⚠ Tidak dapat terhubung ke server.');setLoading(false);}
+  }
+
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+  document.addEventListener('keydown',e=>{if(e.key==='Enter')handleLogin();});
+  muatMerek();
+</script>
+</body>
+</html>
